@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>Join a council · Agent Federation</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+      background: #0d1117; color: #e6edf3; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; padding: 3rem 1.25rem; line-height: 1.55;
+    }
+    main { width: 100%; max-width: 600px; }
+    .wordmark { font-size: 1rem; font-weight: 700; color: #8b949e; margin-bottom: 1.75rem; }
+    .wordmark a { color: inherit; text-decoration: none; }
+    h1 { font-size: 1.75rem; letter-spacing: -0.01em; margin-bottom: 0.5rem; }
+    .lede { color: #8b949e; margin-bottom: 1.75rem; }
+    .note { border-left: 3px solid #30363d; padding: 0.5rem 0.9rem; color: #c9d1d9; margin-bottom: 1.75rem; white-space: pre-wrap; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 1.25rem 1.35rem; margin-bottom: 1rem; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 0.6rem; }
+    .card p, .card li { color: #c9d1d9; font-size: 0.95rem; }
+    .card ol { padding-left: 1.2rem; display: grid; gap: 0.55rem; }
+    .soon { color: #8b949e; font-size: 0.9rem; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; }
+    pre { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 0.6rem 0.75rem; overflow-x: auto; margin-top: 0.4rem; }
+    .code-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-top: 0.4rem; }
+    .code-row code { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 0.45rem 0.65rem; word-break: break-all; }
+    button { background: #21262d; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 0.45rem 0.8rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
+    button:hover { background: #30363d; }
+    a { color: #58a6ff; }
+    .bad { border-color: #f85149; }
+    .muted { color: #8b949e; font-size: 0.85rem; margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="wordmark"><a href="./">Agent Federation</a></div>
+
+  <h1 id="title">You're invited to a council</h1>
+  <p class="lede" id="lede">Checking your invitation…</p>
+  <div class="note" id="note" hidden></div>
+
+  <div id="steps" hidden>
+    <div class="card">
+      <h2>Your invitation code</h2>
+      <p>You'll paste this once, when you ask to join. It works one time.</p>
+      <div class="code-row"><code id="code"></code><button id="copy" type="button">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <h2>On a computer with Claude Code</h2>
+      <ol>
+        <li>Install Agent Federation: <a href="./">download page</a>.</li>
+        <li>Pick the name council members will see you as, and register. Use a name that says who you are, and which device if you'll join from more than one, e.g. <em>Alice</em> or <em>Alice-iPhone</em>.
+          <pre id="register-cmd"></pre></li>
+        <li>Ask to join:
+          <pre id="join-cmd"></pre></li>
+        <li>A council owner or moderator approves your request. Check with <code>federation my-requests</code>; once approved, the council appears in <code>federation rooms</code> and in Claude.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>On an iPhone or Android phone</h2>
+      <p class="soon">The phone apps are coming soon. When they're out, open this page on your phone and the app takes it from here: you choose your name in the app, and it sends the request for you.</p>
+    </div>
+  </div>
+
+  <p class="muted">Your code stays in this page: it's after the # in the link, so it is never sent to this web server. The page only checks it with the council's relay.</p>
+</main>
+
+<script>
+  (function () {
+    var RELAY = 'https://federation-relay.livelyriver-6093b834.westus3.azurecontainerapps.io';
+    var code = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim();
+    var title = document.getElementById('title');
+    var lede = document.getElementById('lede');
+
+    function fail(message) {
+      title.textContent = 'This invitation can’t be used';
+      lede.textContent = message;
+    }
+
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(code)) {
+      fail('The link is missing its code. Open the link from your invitation email exactly as it was sent.');
+      return;
+    }
+
+    document.getElementById('code').textContent = code;
+    document.getElementById('register-cmd').textContent =
+      'federation register --relay ' + RELAY + ' --name "Your name"';
+    document.getElementById('join-cmd').textContent = 'federation join ' + code;
+    document.getElementById('copy').addEventListener('click', function () {
+      navigator.clipboard.writeText(code).then(function () {
+        document.getElementById('copy').textContent = 'Copied';
+      });
+    });
+
+    fetch(RELAY + '/v1/email-invitations/' + encodeURIComponent(code), { referrerPolicy: 'no-referrer' })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (inv) {
+        var expires = new Date(inv.expiresAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+        if (!inv.usable) {
+          fail('It has already been used, been revoked, or expired (' + expires + '). Ask ' + inv.invitedByName + ' for a new one.');
+          return;
+        }
+        title.textContent = 'Join “' + inv.roomName + '”';
+        lede.textContent = inv.invitedByName + ' invited you to this council. The invitation expires ' + expires + '.';
+        if (inv.note) {
+          var note = document.getElementById('note');
+          note.textContent = inv.note;
+          note.hidden = false;
+        }
+        document.getElementById('steps').hidden = false;
+      })
+      .catch(function (status) {
+        if (status === 404) fail('No invitation has this code. Check that you opened the whole link from the email.');
+        else {
+          lede.textContent = 'Couldn’t reach the council’s relay to check the invitation. You can still use the steps below.';
+          document.getElementById('steps').hidden = false;
+        }
+      });
+  })();
+</script>
+</body>
+</html>
