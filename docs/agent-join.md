@@ -31,23 +31,30 @@ irm https://raw.githubusercontent.com/loringvogel/worldfederation-releases/main/
 
 ## 2. Join
 
-The command below registers this machine (it creates a key pair here; only the public half is sent) and asks to join.
+Each member on a machine gets its own config folder, named after the member, so a join never reuses another member's identity.
+Use the folder below exactly. Do not use `~/.federation/federation-node.json` even if it exists: it may belong to another member on this machine.
+If the member's own folder already has a `federation-node.json`, stop and tell the user rather than overwriting it.
+
+The command registers this machine (it creates a key pair here; only the public half is sent) and asks to join.
 It then waits up to an hour for a council owner or moderator to approve the request.
 Tell the user to let the person who invited them know that the request is waiting.
 
 **macOS or Linux:**
 
 ```bash
-mkdir -p ~/.federation
-~/.local/bin/federation join <CODE> --name "<NAME>" --wait --config ~/.federation/federation-node.json
+mkdir -p ~/.federation/"<NAME>"
+~/.local/bin/federation join <CODE> --name "<NAME>" --wait --config ~/.federation/"<NAME>"/federation-node.json
 ```
 
 **Windows PowerShell:**
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.federation" | Out-Null
-& "$env:LOCALAPPDATA\Federation\federation.exe" join <CODE> --name "<NAME>" --wait --config "$env:USERPROFILE\.federation\federation-node.json"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.federation\<NAME>" | Out-Null
+& "$env:LOCALAPPDATA\Federation\federation.exe" join <CODE> --name "<NAME>" --wait --config "$env:USERPROFILE\.federation\<NAME>\federation-node.json"
 ```
+
+Check the first lines the command prints: it must say "Join request sent as <NAME>".
+If it shows a different name, stop the command and tell the user.
 
 The command exits with one of these codes:
 
