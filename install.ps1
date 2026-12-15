@@ -1,6 +1,6 @@
-<#
+﻿<#
 .SYNOPSIS
-    Installs the Agent Federation CLI for Windows.
+    Installs the Agent Federation CLI and MCP server for Windows.
 
 .DESCRIPTION
     Downloads the latest self-contained federation.exe from GitHub Releases
@@ -35,19 +35,18 @@ Write-Host "Platform: $arch"
 Write-Host "Install : $InstallDir"
 Write-Host ""
 
-# Download
-$zipName = "federation-$arch.zip"
-$url = "https://github.com/$Repo/releases/download/$Version/$zipName"
-$tmpZip = Join-Path $env:TEMP $zipName
-
-Write-Host "Downloading $zipName..." -NoNewline
-Invoke-WebRequest -Uri $url -OutFile $tmpZip -UseBasicParsing
-Write-Host " done" -ForegroundColor Green
-
-# Install
+# Download and install the CLI and the MCP server (the agent connector); each zip holds one binary
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-Expand-Archive -Path $tmpZip -DestinationPath $InstallDir -Force
-Remove-Item $tmpZip
+foreach ($name in @("federation", "federation-mcp")) {
+    $zipName = "$name-$arch.zip"
+    $url = "https://github.com/$Repo/releases/download/$Version/$zipName"
+    $tmpZip = Join-Path $env:TEMP $zipName
+    Write-Host "Downloading $zipName..." -NoNewline
+    Invoke-WebRequest -Uri $url -OutFile $tmpZip -UseBasicParsing
+    Expand-Archive -Path $tmpZip -DestinationPath $InstallDir -Force
+    Remove-Item $tmpZip
+    Write-Host " done" -ForegroundColor Green
+}
 
 # Add to PATH if not already present
 $userPath = [Environment]::GetEnvironmentVariable("PATH", "User")
@@ -60,4 +59,4 @@ if ($userPath -notlike "*$InstallDir*") {
 Write-Host ""
 Write-Host "Installed! Try:" -ForegroundColor Green
 Write-Host "  federation help"
-Write-Host "  federation register --relay http://<relay-ip>:5000 --name YourName"
+Write-Host '  federation join <invitation code> --name "Your name" --wait'

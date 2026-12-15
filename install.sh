@@ -44,19 +44,19 @@ echo "Platform: $RID"
 echo "Install : $INSTALL_DIR"
 echo ""
 
-# Download and install CLI
-ZIP_NAME="federation-${RID}.zip"
-URL="https://github.com/$REPO/releases/download/$VERSION/$ZIP_NAME"
+# Download and install the CLI and the MCP server (the agent connector); each zip holds one binary
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-
-echo -n "Downloading $ZIP_NAME... "
-curl -fsSL "$URL" -o "$TMP/$ZIP_NAME"
-echo "done"
-
 mkdir -p "$INSTALL_DIR"
-unzip -qo "$TMP/$ZIP_NAME" -d "$INSTALL_DIR"
-chmod +x "$INSTALL_DIR/federation"
+for NAME in federation federation-mcp; do
+  ZIP_NAME="${NAME}-${RID}.zip"
+  URL="https://github.com/$REPO/releases/download/$VERSION/$ZIP_NAME"
+  echo -n "Downloading $ZIP_NAME... "
+  curl -fsSL "$URL" -o "$TMP/$ZIP_NAME"
+  unzip -qo "$TMP/$ZIP_NAME" -d "$INSTALL_DIR"
+  chmod +x "$INSTALL_DIR/$NAME"
+  echo "done"
+done
 
 # Suggest PATH addition if needed
 if ! echo "$PATH" | grep -q "$INSTALL_DIR"; then
@@ -68,4 +68,4 @@ fi
 echo ""
 echo "Installed! Try:"
 echo "  federation help"
-echo "  federation register --relay http://<relay-ip>:5000 --name YourName"
+echo "  federation join <invitation code> --name \"Your name\" --wait"

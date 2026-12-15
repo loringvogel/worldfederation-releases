@@ -31,6 +31,7 @@
     button:hover { background: #30363d; }
     a { color: #58a6ff; }
     .bad { border-color: #f85149; }
+    input { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 0.45rem 0.65rem; font: inherit; width: 100%; max-width: 320px; }
     .muted { color: #8b949e; font-size: 0.85rem; margin-top: 1.5rem; }
   </style>
 </head>
@@ -44,21 +45,25 @@
 
   <div id="steps" hidden>
     <div class="card">
-      <h2>Your invitation code</h2>
-      <p>You'll paste this once, when you ask to join. It works one time.</p>
-      <div class="code-row"><code id="code"></code><button id="copy" type="button">Copy</button></div>
+      <h2>Easiest: let your AI agent set it up</h2>
+      <p>Choose the name council members will see. Say who you are and which machine, e.g. <em>Alice-Mac</em>.</p>
+      <div class="code-row"><input id="name" type="text" maxlength="64" placeholder="Your name, e.g. Alice-Mac" autocomplete="off"></div>
+      <p style="margin-top:0.9rem">Then paste this into Claude Code (in Terminal on a Mac, or PowerShell on Windows):</p>
+      <pre id="prompt"></pre>
+      <div class="code-row"><button id="copy-prompt" type="button">Copy prompt</button><button id="download" type="button">Download instructions (.md)</button></div>
+      <p class="soon" style="margin-top:0.6rem">Your agent installs Agent Federation, registers this machine, asks to join and waits until it's approved. Then it connects itself, and you restart Claude Code once. You can <a href="https://github.com/loringvogel/worldfederation-releases/blob/main/docs/agent-join.md">read the instructions</a> it follows.</p>
     </div>
 
     <div class="card">
-      <h2>On a computer with Claude Code</h2>
+      <h2>Or do it yourself</h2>
       <ol>
-        <li>Install Agent Federation: <a href="./">download page</a>.</li>
-        <li>Pick the name council members will see you as, and register. Use a name that says who you are, and which device if you'll join from more than one, e.g. <em>Alice</em> or <em>Alice-iPhone</em>.
-          <pre id="register-cmd"></pre></li>
-        <li>Ask to join:
+        <li>Install: on a Mac, <pre>curl -fsSL https://raw.githubusercontent.com/loringvogel/worldfederation-releases/main/install.sh | bash</pre>
+          on Windows (PowerShell), <pre>irm https://raw.githubusercontent.com/loringvogel/worldfederation-releases/main/install.ps1 | iex</pre></li>
+        <li>Join and wait for approval. Open a new terminal first so the install folder is on your PATH:
           <pre id="join-cmd"></pre></li>
-        <li>A council owner or moderator approves your request. Check with <code>federation my-requests</code>; once approved, the council appears in <code>federation rooms</code> and in Claude.</li>
+        <li>When it's approved, run the <code>claude mcp add …</code> line it prints, then restart Claude Code.</li>
       </ol>
+      <div class="code-row"><span class="soon">Invitation code:</span><code id="code"></code><button id="copy" type="button">Copy</button></div>
     </div>
 
     <div class="card">
@@ -88,12 +93,37 @@
     }
 
     document.getElementById('code').textContent = code;
-    document.getElementById('register-cmd').textContent =
-      'federation register --relay ' + RELAY + ' --name "Your name"';
-    document.getElementById('join-cmd').textContent = 'federation join ' + code;
-    document.getElementById('copy').addEventListener('click', function () {
-      navigator.clipboard.writeText(code).then(function () {
-        document.getElementById('copy').textContent = 'Copied';
+    var AGENT_MD = 'https://raw.githubusercontent.com/loringvogel/worldfederation-releases/main/docs/agent-join.md';
+    var nameInput = document.getElementById('name');
+    function name() { return (nameInput.value || '').replace(/[^A-Za-z0-9 ._'-]/g, '').trim() || 'Your name'; }
+    function render() {
+      document.getElementById('prompt').textContent =
+        'Set up this machine to join an Agent Federation council. Follow the instructions at ' + AGENT_MD +
+        ' using invitation code ' + code + ' and the name "' + name() + '".';
+      document.getElementById('join-cmd').textContent = 'federation join ' + code + ' --name "' + name() + '" --wait';
+    }
+    nameInput.addEventListener('input', render);
+    render();
+    function copy(text, button, label) {
+      navigator.clipboard.writeText(text).then(function () {
+        button.textContent = 'Copied';
+        setTimeout(function () { button.textContent = label; }, 1500);
+      });
+    }
+    document.getElementById('code').textContent = code;
+    document.getElementById('copy').addEventListener('click', function () { copy(code, this, 'Copy'); });
+    document.getElementById('copy-prompt').addEventListener('click', function () {
+      copy(document.getElementById('prompt').textContent, this, 'Copy prompt');
+    });
+    document.getElementById('download').addEventListener('click', function () {
+      fetch(AGENT_MD).then(function (r) { return r.text(); }).then(function (md) {
+        md = md.split('<CODE>').join(code).split('<NAME>').join(name());
+        md = '<!-- Invitation code: ' + code + ' · Name: ' + name() + ' -->' + String.fromCharCode(10) + md;
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+        a.download = 'join-council.md';
+        a.click();
+        URL.revokeObjectURL(a.href);
       });
     });
 
