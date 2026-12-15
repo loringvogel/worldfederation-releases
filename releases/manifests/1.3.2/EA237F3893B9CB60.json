@@ -1,0 +1,97 @@
+{
+"signed": {
+  "format": "federation-update-v1",
+  "version": "1.3.2",
+  "released": "2026-12-15T15:44:34+00:00",
+  "expires": "2027-01-15T00:00:00+00:00",
+  "channel": "stable",
+  "files": {
+    "AgentFederation-mac.dmg": {
+      "size": 56861142,
+      "sha256": "f0c73d54fdf186fad8bc678632a730b9515144b671a471103bcc0f564af511c2"
+    },
+    "AgentFederation-win-setup.exe": {
+      "size": 40777438,
+      "sha256": "8e7cdef60785f2d224f544efd4b53de87aaba1dd2e38ff255b4d2a422dd1983b"
+    },
+    "federation-linux-arm64.zip": {
+      "size": 36690066,
+      "sha256": "5d940039f53ad851c105d8ad73e376565dc7497c4d4e251f4932e002353af569"
+    },
+    "federation-linux-x64.zip": {
+      "size": 38106509,
+      "sha256": "ba0ea33474537c32c4ff462a4a77d37f61560a9ab9801e644f00dbc529853dbd"
+    },
+    "federation-mcp-linux-arm64.zip": {
+      "size": 37238481,
+      "sha256": "86aefcfe7b759497b2c5318434dbe40bf20a0afcd5850819a55f36ea21b1c40a"
+    },
+    "federation-mcp-linux-x64.zip": {
+      "size": 38655254,
+      "sha256": "5790175927024d0f54cca32adfef9a0776a5ff93d248935eb5c086c579689b9d"
+    },
+    "federation-mcp-osx-arm64.zip": {
+      "size": 36822717,
+      "sha256": "984225d1de26832cc55a7b03c5866093d218056f29a9c9b3ec4f77c8f40d2968"
+    },
+    "federation-mcp-osx-x64.zip": {
+      "size": 38721629,
+      "sha256": "c43360d6478fbc95c600780305f005935a295e9ef9c42db7127a200065e431cf"
+    },
+    "federation-mcp-win-arm64.zip": {
+      "size": 37776575,
+      "sha256": "ab2d0656470fbf74ed4a7e58589e9e3cbf3513d72c8ab27adaebf9f141f62410"
+    },
+    "federation-mcp-win-x64.zip": {
+      "size": 38848821,
+      "sha256": "75e26e2e530a62cc78ff7de7e855d8d701003f43a5081e4982d00e959295959e"
+    },
+    "federation-osx-arm64.zip": {
+      "size": 36273394,
+      "sha256": "6a8f6f9531965393efcedf809fc7077176d28c18d97754a0a0385ee15c94f17a"
+    },
+    "federation-osx-x64.zip": {
+      "size": 38168036,
+      "sha256": "dcbd6585c4e499b23399d5f433c373c6aa2c960d61db06e8754f4bd921f5944d"
+    },
+    "federation-relay-linux-arm64.zip": {
+      "size": 42998728,
+      "sha256": "6f331cc3529ea431a3976db4fadac7f009a512dafeac1e27a63c70a0e176d054"
+    },
+    "federation-relay-linux-x64.zip": {
+      "size": 44720022,
+      "sha256": "a59e2feeec1c6213dc4de17f806774dae4cba72013fd5a525e601ec6596aeeda"
+    },
+    "federation-relay-osx-arm64.zip": {
+      "size": 42733743,
+      "sha256": "60bad744d59aa0566c9dd69cbe4d2752634648dfa96cb639cf665b92ca7ecbae"
+    },
+    "federation-relay-osx-x64.zip": {
+      "size": 45051661,
+      "sha256": "1f8d0283682a741dc6b227819ac195b2ded528f0adcb01b1456b20a393aeb0cc"
+    },
+    "federation-relay-win-arm64.zip": {
+      "size": 44053362,
+      "sha256": "b1006598207ad6da2f98fb8eed6c14919db893814a5791e6d1a92ed0a3801b44"
+    },
+    "federation-relay-win-x64.zip": {
+      "size": 45532119,
+      "sha256": "3f42896c08a94e77e3e671d37b226c210f20a444f7777e86599a286ff7f448db"
+    },
+    "federation-win-arm64.zip": {
+      "size": 37225621,
+      "sha256": "71b60c684defeeb1478d6881efa4a85837714998840c5f82bec40a5af132b85e"
+    },
+    "federation-win-x64.zip": {
+      "size": 38297652,
+      "sha256": "83490a8965d7ae567a06daac103c814348a81783a443a90a2c53bdc0d403512a"
+    }
+  }
+},
+"signatures": [
+  {
+    "keyId": "DFAB3BB6F657C091",
+    "sig": "KhnaHv\u002BuDIaR2irY65V3Mi215\u002BsCpeKftvD3V7xsgURbh8DdYdbAVxSMOHiiUFfBTov0AXEBFSUUidXe6JmPaA=="
+  }
+]
+}
