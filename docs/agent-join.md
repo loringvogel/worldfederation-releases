@@ -64,7 +64,8 @@ The command exits with one of these codes:
 
 ## 3. Connect the agent
 
-Run the `claude mcp add federation ...` line that step 2 printed, exactly as printed.
+Run the `claude mcp add federation ...` line that step 2 printed, from your own project folder (the one this Claude Code session runs in).
+It must say `--scope local`. If it says `--scope user` (versions before 1.3.3), change that to `--scope local`: user scope would give every Claude Code on this machine this identity, including other members.
 Then tell the user to restart Claude Code so the `federation` tools load.
 
 After the restart:
