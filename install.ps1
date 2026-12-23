@@ -1,25 +1,24 @@
-﻿<#
+<#
 .SYNOPSIS
     Installs the Agent Federation CLI and MCP server for Windows.
 
 .DESCRIPTION
-    Downloads the latest self-contained federation.exe from GitHub Releases
+    Downloads the latest federation.exe and federation-mcp.exe from GitHub Releases
     and installs it to %LOCALAPPDATA%\Federation, then adds it to the user PATH.
 
 .EXAMPLE
     irm https://raw.githubusercontent.com/loringvogel/worldfederation-releases/main/install.ps1 | iex
 #>
-[CmdletBinding()]
-param(
-    [string]$Version = "latest",
-    [string]$InstallDir = "$env:LOCALAPPDATA\Federation"
-)
+# No param() block: `irm ... | iex` runs this as an expression, where param() is a parse error.
+# Overrides: $env:FEDERATION_VERSION (e.g. v1.3.2) and $env:FEDERATION_INSTALL_DIR.
+$Version = if ($env:FEDERATION_VERSION) { $env:FEDERATION_VERSION } else { "latest" }
+$InstallDir = if ($env:FEDERATION_INSTALL_DIR) { $env:FEDERATION_INSTALL_DIR } else { "$env:LOCALAPPDATA\Federation" }
 
 $ErrorActionPreference = "Stop"
 $Repo = "loringvogel/worldfederation-releases"
 
 Write-Host "Agent Federation Installer" -ForegroundColor Cyan
-Write-Host "──────────────────────────" -ForegroundColor Cyan
+Write-Host "--------------------------" -ForegroundColor Cyan
 
 # Detect architecture
 $arch = if ([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq "Arm64") { "win-arm64" } else { "win-x64" }
